@@ -1,0 +1,12 @@
+google-auth>=2.29
+google-auth-oauthlib>=1.2
+google-api-python-client>=2.125
+httpx>=0.27
+anthropic>=0.28
+supabase>=2.4
+python-dotenv>=1.0
+resend>=0.7
+# PR #345 adds widget+cffi login strategy that bypasses SSO 429 rate limiting.
+# Update to a release version once the PR is merged into main.
+garminconnect @ git+https://github.com/cyberjunky/python-garminconnect.git@refs/pull/345/head
+curl_cffi>=0.7

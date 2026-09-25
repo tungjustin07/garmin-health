@@ -1,0 +1,107 @@
+name: Health Digest
+
+on:
+  # Scheduled runs now live in launchd on the user's Mac (see scripts/launchd/*).
+  # Reason: rotating GitHub Actions runner IPs caused Garmin to invalidate the
+  # OAuth1 token every 2-4 weeks. A stable home IP keeps the session alive.
+  # workflow_dispatch is kept as a manual escape hatch — but be aware that a
+  # manual run from here will likely cost a token re-mint afterward.
+  workflow_dispatch:
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore Garmin tokens
+        run: |
+          mkdir -p ~/.garmin_tokens
+          echo '${{ secrets.GARMIN_TOKEN_JSON }}' > ~/.garmin_tokens/garmin_tokens.json
+
+      - name: Restore GCal token
+        run: |
+          mkdir -p ~/.config/health-insights
+          echo '${{ secrets.GCAL_TOKEN_JSON }}' > ~/.config/health-insights/gcal_token.json
+
+      - name: Run health digest
+        env:
+          SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          ANTHROPIC_API_KEY:    ${{ secrets.ANTHROPIC_API_KEY }}
+          RESEND_API_KEY:       ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM:           ${{ secrets.EMAIL_FROM }}
+          EMAIL_TO:             ${{ secrets.EMAIL_TO }}
+          USER_LAT:             ${{ secrets.USER_LAT }}
+          USER_LNG:             ${{ secrets.USER_LNG }}
+          USER_TIMEZONE:        America/Los_Angeles
+          GCAL_TOKEN_FILE:      /home/runner/.config/health-insights/gcal_token.json
+          GARMIN_TOKENSTORE:    /home/runner/.garmin_tokens
+          CLAUDE_MODEL:         claude-haiku-4-5-20251001
+          GRAFANA_DASHBOARD_URL: ${{ secrets.GRAFANA_DASHBOARD_URL }}
+          GARMIN_SYNC_RETRIES:   5
+          GARMIN_SYNC_WAIT_MIN:  15
+          ALERT_ON_NULL_SLEEP:   1
+        # Morning (16 UTC): full fetch, no alert — give Garmin more time to sync.
+        # Evening (04 UTC): backfill-only with alert enabled — sends email only if
+        # sleep is still missing after this end-of-day retry.
+        run: |
+          if [ "${{ github.event.schedule }}" = "0 4 * * *" ]; then
+            python run.py --no-email --backfill-only
+          else
+            ALERT_ON_NULL_SLEEP=0 python run.py --no-email
+          fi
+
+  weekly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Only run on Monday schedule trigger, not daily or manual
+    if: github.event.schedule == '0 15 * * 1'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore Garmin tokens
+        run: |
+          mkdir -p ~/.garmin_tokens
+          echo '${{ secrets.GARMIN_TOKEN_JSON }}' > ~/.garmin_tokens/garmin_tokens.json
+
+      # Run backfill immediately before the weekly digest so any night the watch
+      # synced after Sunday evening's 03 UTC backfill still gets picked up.
+      - name: Pre-digest Garmin backfill
+        env:
+          SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GARMIN_TOKENSTORE:    /home/runner/.garmin_tokens
+          ALERT_ON_NULL_SLEEP:  0
+        run: python run.py --backfill-only
+
+      - name: Run weekly digest
+        env:
+          SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          ANTHROPIC_API_KEY:    ${{ secrets.ANTHROPIC_API_KEY }}
+          RESEND_API_KEY:       ${{ secrets.RESEND_API_KEY }}
+          EMAIL_FROM:           ${{ secrets.EMAIL_FROM }}
+          EMAIL_TO:             ${{ secrets.EMAIL_TO }}
+          CLAUDE_MODEL:         claude-haiku-4-5-20251001
+          GRAFANA_DASHBOARD_URL: ${{ secrets.GRAFANA_DASHBOARD_URL }}
+        run: python run_weekly.py

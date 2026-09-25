@@ -1,0 +1,559 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_HEALTH_SUPABASE",
+      "label": "health-supabase",
+      "description": "PostgreSQL connection to Supabase health data",
+      "type": "datasource",
+      "pluginId": "postgres",
+      "pluginName": "PostgreSQL"
+    }
+  ],
+  "__elements": {},
+  "__requires": [
+    {"type": "grafana", "id": "grafana", "name": "Grafana", "version": "10.0.0"},
+    {"type": "datasource", "id": "postgres", "name": "PostgreSQL", "version": "1.0.0"},
+    {"type": "panel", "id": "stat", "name": "Stat", "version": ""},
+    {"type": "panel", "id": "timeseries", "name": "Time series", "version": ""}
+  ],
+  "description": "Daily health metrics — Garmin + Google Calendar via Supabase",
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [
+            {"color": "red", "value": null},
+            {"color": "#EAB308", "value": 60},
+            {"color": "green", "value": 75}
+          ]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 0, "y": 0},
+      "id": 1,
+      "options": {
+        "colorMode": "background", "graphMode": "none", "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "table", "rawQuery": true,
+        "rawSql": "SELECT sleep_score FROM daily_health_log ORDER BY log_date DESC LIMIT 1",
+        "refId": "A"
+      }],
+      "title": "Sleep Score",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [
+            {"color": "red", "value": null},
+            {"color": "#EAB308", "value": 30},
+            {"color": "green", "value": 60}
+          ]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 4, "y": 0},
+      "id": 2,
+      "options": {
+        "colorMode": "background", "graphMode": "none", "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "table", "rawQuery": true,
+        "rawSql": "SELECT body_battery_end AS \"Body Battery\" FROM daily_health_log ORDER BY log_date DESC LIMIT 1",
+        "refId": "A"
+      }],
+      "title": "Body Battery",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [
+            {"color": "green", "value": null},
+            {"color": "#EAB308", "value": 30},
+            {"color": "red", "value": 50}
+          ]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 8, "y": 0},
+      "id": 3,
+      "options": {
+        "colorMode": "background", "graphMode": "none", "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "table", "rawQuery": true,
+        "rawSql": "SELECT stress_avg AS \"Stress\" FROM daily_health_log ORDER BY log_date DESC LIMIT 1",
+        "refId": "A"
+      }],
+      "title": "Stress",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [
+            {"color": "green", "value": null},
+            {"color": "#EAB308", "value": 55},
+            {"color": "red", "value": 65}
+          ]},
+          "unit": "bpm"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 12, "y": 0},
+      "id": 4,
+      "options": {
+        "colorMode": "background", "graphMode": "none", "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "table", "rawQuery": true,
+        "rawSql": "SELECT resting_hr AS \"Resting HR\" FROM daily_health_log ORDER BY log_date DESC LIMIT 1",
+        "refId": "A"
+      }],
+      "title": "Resting HR",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [
+            {"color": "red", "value": null},
+            {"color": "#EAB308", "value": 40},
+            {"color": "green", "value": 65}
+          ]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 16, "y": 0},
+      "id": 5,
+      "options": {
+        "colorMode": "background", "graphMode": "none", "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "table", "rawQuery": true,
+        "rawSql": "SELECT training_readiness AS \"Readiness\" FROM daily_health_log ORDER BY log_date DESC LIMIT 1",
+        "refId": "A"
+      }],
+      "title": "Training Readiness",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "thresholds"},
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [
+            {"color": "red", "value": null},
+            {"color": "#EAB308", "value": 5000},
+            {"color": "green", "value": 8000}
+          ]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 4, "w": 4, "x": 20, "y": 0},
+      "id": 6,
+      "options": {
+        "colorMode": "background", "graphMode": "none", "justifyMode": "center",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "table", "rawQuery": true,
+        "rawSql": "SELECT steps FROM daily_health_log ORDER BY log_date DESC LIMIT 1",
+        "refId": "A"
+      }],
+      "title": "Steps Today",
+      "type": "stat"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "axisBorderShow": false, "axisCenteredZero": false,
+            "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto",
+            "barAlignment": 0, "drawStyle": "line", "fillOpacity": 12,
+            "gradientMode": "none",
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+            "insertNulls": false, "lineInterpolation": "smooth", "lineWidth": 2,
+            "pointSize": 5, "scaleDistribution": {"type": "linear"},
+            "showPoints": "auto", "spanNulls": true,
+            "stacking": {"group": "A", "mode": "none"},
+            "thresholdsStyle": {"mode": "off"}
+          },
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [
+            {"color": "green", "value": null},
+            {"color": "red", "value": 80}
+          ]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 4},
+      "id": 7,
+      "options": {
+        "legend": {"calcs": ["mean", "last", "min", "max"], "displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "single", "sort": "none"}
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT log_date::timestamptz AS time, sleep_score AS \"Sleep Score\" FROM daily_health_log WHERE log_date >= $__timeFrom()::date AND log_date <= $__timeTo()::date ORDER BY log_date",
+        "refId": "A"
+      }],
+      "title": "Sleep Score Trend",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "axisBorderShow": false, "axisCenteredZero": false,
+            "axisColorMode": "text", "axisLabel": "minutes", "axisPlacement": "auto",
+            "barAlignment": 0, "drawStyle": "bars", "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+            "insertNulls": false, "lineInterpolation": "linear", "lineWidth": 1,
+            "pointSize": 5, "scaleDistribution": {"type": "linear"},
+            "showPoints": "never", "spanNulls": false,
+            "stacking": {"group": "A", "mode": "normal"},
+            "thresholdsStyle": {"mode": "off"}
+          },
+          "mappings": [],
+          "unit": "m"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 4},
+      "id": 8,
+      "options": {
+        "legend": {"calcs": ["mean"], "displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "none"}
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT log_date::timestamptz AS time, deep_sleep_min AS \"Deep\", rem_sleep_min AS \"REM\", light_sleep_min AS \"Light\" FROM daily_health_log WHERE log_date >= $__timeFrom()::date AND log_date <= $__timeTo()::date ORDER BY log_date",
+        "refId": "A"
+      }],
+      "title": "Sleep Stages",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "axisBorderShow": false, "axisCenteredZero": false,
+            "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto",
+            "barAlignment": 0, "drawStyle": "line", "fillOpacity": 15,
+            "gradientMode": "none",
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+            "insertNulls": false, "lineInterpolation": "smooth", "lineWidth": 2,
+            "pointSize": 5, "scaleDistribution": {"type": "linear"},
+            "showPoints": "auto", "spanNulls": true,
+            "stacking": {"group": "A", "mode": "none"},
+            "thresholdsStyle": {"mode": "off"}
+          },
+          "mappings": [],
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 0, "y": 12},
+      "id": 9,
+      "options": {
+        "legend": {"calcs": ["mean", "last"], "displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "none"}
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT log_date::timestamptz AS time, body_battery_start AS \"Start\", body_battery_end AS \"End\" FROM daily_health_log WHERE log_date >= $__timeFrom()::date AND log_date <= $__timeTo()::date ORDER BY log_date",
+        "refId": "A"
+      }],
+      "title": "Body Battery",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "axisBorderShow": false, "axisCenteredZero": false,
+            "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto",
+            "barAlignment": 0, "drawStyle": "line", "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+            "insertNulls": false, "lineInterpolation": "smooth", "lineWidth": 2,
+            "pointSize": 5, "scaleDistribution": {"type": "linear"},
+            "showPoints": "auto", "spanNulls": true,
+            "stacking": {"group": "A", "mode": "none"},
+            "thresholdsStyle": {"mode": "off"}
+          },
+          "mappings": [],
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 8, "y": 12},
+      "id": 10,
+      "options": {
+        "legend": {"calcs": ["mean", "last"], "displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "none"}
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT log_date::timestamptz AS time, stress_avg AS \"Avg Stress\", stress_max AS \"Max Stress\" FROM daily_health_log WHERE log_date >= $__timeFrom()::date AND log_date <= $__timeTo()::date ORDER BY log_date",
+        "refId": "A"
+      }],
+      "title": "Stress",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "fixed", "fixedColor": "#F97316"},
+          "custom": {
+            "axisBorderShow": false, "axisCenteredZero": false,
+            "axisColorMode": "text", "axisLabel": "bpm", "axisPlacement": "auto",
+            "barAlignment": 0, "drawStyle": "line", "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+            "insertNulls": false, "lineInterpolation": "smooth", "lineWidth": 2,
+            "pointSize": 5, "scaleDistribution": {"type": "linear"},
+            "showPoints": "auto", "spanNulls": true,
+            "stacking": {"group": "A", "mode": "none"},
+            "thresholdsStyle": {"mode": "off"}
+          },
+          "mappings": [],
+          "unit": "bpm"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 8, "x": 16, "y": 12},
+      "id": 11,
+      "options": {
+        "legend": {"calcs": ["mean", "min", "max"], "displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "single", "sort": "none"}
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT log_date::timestamptz AS time, resting_hr AS \"Resting HR\" FROM daily_health_log WHERE log_date >= $__timeFrom()::date AND log_date <= $__timeTo()::date ORDER BY log_date",
+        "refId": "A"
+      }],
+      "title": "Resting HR",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "fixed", "fixedColor": "#6366F1"},
+          "custom": {
+            "axisBorderShow": false, "axisCenteredZero": false,
+            "axisColorMode": "text", "axisLabel": "steps", "axisPlacement": "auto",
+            "barAlignment": 0, "drawStyle": "bars", "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+            "insertNulls": false, "lineInterpolation": "linear", "lineWidth": 1,
+            "pointSize": 5, "scaleDistribution": {"type": "linear"},
+            "showPoints": "never", "spanNulls": false,
+            "stacking": {"group": "A", "mode": "none"},
+            "thresholdsStyle": {"mode": "line"},
+            "lineColor": "#EAB308"
+          },
+          "mappings": [],
+          "thresholds": {"mode": "absolute", "steps": [
+            {"color": "green", "value": null},
+            {"color": "#EAB308", "value": 8000}
+          ]},
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 20},
+      "id": 12,
+      "options": {
+        "legend": {"calcs": ["mean", "sum"], "displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "single", "sort": "none"}
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT log_date::timestamptz AS time, steps AS \"Steps\" FROM daily_health_log WHERE log_date >= $__timeFrom()::date AND log_date <= $__timeTo()::date ORDER BY log_date",
+        "refId": "A"
+      }],
+      "title": "Daily Steps",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "fixed", "fixedColor": "#10B981"},
+          "custom": {
+            "axisBorderShow": false, "axisCenteredZero": false,
+            "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto",
+            "barAlignment": 0, "drawStyle": "bars", "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+            "insertNulls": false, "lineInterpolation": "linear", "lineWidth": 1,
+            "pointSize": 5, "scaleDistribution": {"type": "linear"},
+            "showPoints": "never", "spanNulls": false,
+            "stacking": {"group": "A", "mode": "none"},
+            "thresholdsStyle": {"mode": "off"}
+          },
+          "mappings": [],
+          "unit": "none"
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 20},
+      "id": 13,
+      "options": {
+        "legend": {"calcs": ["mean", "sum"], "displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "single", "sort": "none"}
+      },
+      "targets": [{
+        "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+        "editorMode": "code", "format": "time_series", "rawQuery": true,
+        "rawSql": "SELECT log_date::timestamptz AS time, COALESCE(workout_load, 0) AS \"Workout Load\" FROM daily_health_log WHERE log_date >= $__timeFrom()::date AND log_date <= $__timeTo()::date ORDER BY log_date",
+        "refId": "A"
+      }],
+      "title": "Workout Load",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+      "fieldConfig": {
+        "defaults": {
+          "color": {"mode": "palette-classic"},
+          "custom": {
+            "axisBorderShow": false, "axisCenteredZero": false,
+            "axisColorMode": "text", "axisLabel": "", "axisPlacement": "auto",
+            "barAlignment": 0, "drawStyle": "line", "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {"legend": false, "tooltip": false, "viz": false},
+            "insertNulls": false, "lineInterpolation": "smooth", "lineWidth": 2,
+            "pointSize": 5, "scaleDistribution": {"type": "linear"},
+            "showPoints": "auto", "spanNulls": true,
+            "stacking": {"group": "A", "mode": "none"},
+            "thresholdsStyle": {"mode": "off"}
+          },
+          "mappings": [],
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {"id": "byName", "options": "Meeting Minutes"},
+            "properties": [
+              {"id": "custom.drawStyle", "value": "bars"},
+              {"id": "custom.fillOpacity", "value": 40},
+              {"id": "custom.axisPlacement", "value": "right"},
+              {"id": "custom.axisLabel", "value": "meeting min"},
+              {"id": "color", "value": {"mode": "fixed", "fixedColor": "#94A3B8"}}
+            ]
+          },
+          {
+            "matcher": {"id": "byName", "options": "Sleep Score"},
+            "properties": [
+              {"id": "color", "value": {"mode": "fixed", "fixedColor": "#4F6EF7"}},
+              {"id": "custom.lineWidth", "value": 2}
+            ]
+          }
+        ]
+      },
+      "gridPos": {"h": 8, "w": 24, "x": 0, "y": 28},
+      "id": 14,
+      "options": {
+        "legend": {"calcs": ["mean", "last"], "displayMode": "list", "placement": "bottom", "showLegend": true},
+        "tooltip": {"mode": "multi", "sort": "none"}
+      },
+      "targets": [
+        {
+          "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+          "editorMode": "code", "format": "time_series", "rawQuery": true,
+          "rawSql": "SELECT log_date::timestamptz AS time, sleep_score AS \"Sleep Score\" FROM daily_health_log WHERE log_date >= $__timeFrom()::date AND log_date <= $__timeTo()::date ORDER BY log_date",
+          "refId": "A"
+        },
+        {
+          "datasource": {"type": "postgres", "uid": "${DS_HEALTH_SUPABASE}"},
+          "editorMode": "code", "format": "time_series", "rawQuery": true,
+          "rawSql": "SELECT log_date::timestamptz AS time, meeting_duration_min AS \"Meeting Minutes\" FROM daily_health_log WHERE log_date >= $__timeFrom()::date AND log_date <= $__timeTo()::date ORDER BY log_date",
+          "refId": "B"
+        }
+      ],
+      "title": "Meeting Load vs Sleep Score",
+      "type": "timeseries"
+    }
+  ],
+  "refresh": "1h",
+  "schemaVersion": 38,
+  "tags": ["health", "garmin"],
+  "time": {"from": "now-30d", "to": "now"},
+  "timepicker": {},
+  "timezone": "America/Los_Angeles",
+  "title": "Daily Health Overview",
+  "uid": "health-daily-overview",
+  "version": 1,
+  "weekStart": "monday"
+}

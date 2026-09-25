@@ -1,0 +1,60 @@
+name: Garmin Backfill
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_date:
+        description: 'Start date (YYYY-MM-DD)'
+        required: true
+        default: '2016-09-01'
+      end_date:
+        description: 'End date (YYYY-MM-DD, default: yesterday)'
+        required: false
+        default: ''
+      force:
+        description: 'Re-fetch even if row already has sleep_score'
+        required: false
+        type: boolean
+        default: true
+      delay:
+        description: 'Seconds between days (default: 3)'
+        required: false
+        default: '3'
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore Garmin tokens
+        run: |
+          mkdir -p ~/.garmin_tokens
+          echo '${{ secrets.GARMIN_TOKEN_JSON }}' > ~/.garmin_tokens/garmin_tokens.json
+
+      - name: Run backfill
+        env:
+          SUPABASE_URL:         ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_KEY: ${{ secrets.SUPABASE_SERVICE_KEY }}
+          GARMIN_TOKENSTORE:    /home/runner/.garmin_tokens
+          USER_TIMEZONE:        America/Los_Angeles
+        run: |
+          CMD="python backfill.py --start ${{ inputs.start_date }} --delay ${{ inputs.delay }} --skip-sources weather,calendar,manual_log"
+          if [ -n "${{ inputs.end_date }}" ]; then
+            CMD="$CMD --end ${{ inputs.end_date }}"
+          fi
+          if [ "${{ inputs.force }}" = "true" ]; then
+            CMD="$CMD --force"
+          fi
+          echo "Running: $CMD"
+          eval $CMD
